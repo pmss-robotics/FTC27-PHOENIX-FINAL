@@ -12,45 +12,40 @@ public class ServoTeleop extends LinearOpMode {
     @Override
     public void runOpMode() {
 
-        // Create subsystem
-        BrakesSubsystem brakes =
-                new BrakesSubsystem(hardwareMap);
+        BrakesSubsystem brakes = new BrakesSubsystem(hardwareMap);
 
-        // Initialize brakes
-        brakes.initialize();
+        double position = 0.0;
 
-        boolean brakeEngaged = false;
-        boolean lastButtonState = false;
+        brakes.setPosition(position);
 
-        telemetry.addLine("Brake System Ready");
-        telemetry.addLine("Press A to toggle brakes");
-        telemetry.update();
+        boolean lastRight = false;
+        boolean lastLeft = false;
+
 
         waitForStart();
 
         while (opModeIsActive()) {
 
-            boolean buttonPressed = gamepad1.a;
+            boolean right = gamepad1.dpad_right;
+            boolean left = gamepad1.dpad_left;
 
-            // Detect new button press
-            if (buttonPressed && !lastButtonState) {
-
-                brakeEngaged = !brakeEngaged;
-
-                if (brakeEngaged) {
-                    brakes.engage();
-                } else {
-                    brakes.release();
-                }
+            if (right && !lastRight) {
+                position += 0.1;
             }
 
-            lastButtonState = buttonPressed;
+            if (left && !lastLeft) {
+                position -= 0.1;
+            }
 
-            telemetry.addData(
-                    "Brake Status",
-                    brakeEngaged ? "ENGAGED" : "RELEASED"
-            );
+            // Keep servo position between 0 and 1
+            position = Math.max(0.0, Math.min(1.0, position));
 
+            brakes.setPosition(position);
+
+            lastRight = right;
+            lastLeft = left;
+
+            telemetry.addData("Servo Position", "%.1f", position);
             telemetry.update();
         }
     }

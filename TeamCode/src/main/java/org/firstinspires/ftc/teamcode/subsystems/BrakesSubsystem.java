@@ -31,4 +31,8 @@ public class BrakesSubsystem {
         brakeLeft.setPosition(0.0);
         brakeRight.setPosition(0.0);
     }
+    public void setPosition(double position) {
+        brakeLeft.setPosition(position);
+        brakeRight.setPosition(position);
+    }
 }
