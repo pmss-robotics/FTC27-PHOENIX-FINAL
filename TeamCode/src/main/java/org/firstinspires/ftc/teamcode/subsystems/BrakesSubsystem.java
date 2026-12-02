@@ -1,38 +1,39 @@
-
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-public class BrakesSubsystem {
+import com.seattlesolvers.solverslib.command.SubsystemBase;
+
+public class BrakesSubsystem extends SubsystemBase {
 
     private final Servo brakeLeft;
     private final Servo brakeRight;
 
-    public BrakesSubsystem(HardwareMap hardwareMap) {
+    private double position = 0.0;
 
+    public BrakesSubsystem(HardwareMap hardwareMap) {
         brakeLeft = hardwareMap.get(Servo.class, "brakeLeft");
         brakeRight = hardwareMap.get(Servo.class, "brakeRight");
+
+        setPosition(position);
     }
 
-    // Initialize both brakes
-    public void initialize() {
-        release();
+    public void adjustPosition(double amount) {
+        position += amount;
+        position = Math.max(0.0, Math.min(1.0, position));
+
+        setPosition(position);
     }
 
-    // Engage both brakes
-    public void engage() {
-        brakeLeft.setPosition(1.0);
-        brakeRight.setPosition(1.0);
-    }
-
-    // Release both brakes
-    public void release() {
-        brakeLeft.setPosition(0.0);
-        brakeRight.setPosition(0.0);
-    }
     public void setPosition(double position) {
-        brakeLeft.setPosition(position);
-        brakeRight.setPosition(position);
+        this.position = Math.max(0.0, Math.min(1.0, position));
+
+        brakeLeft.setPosition(this.position);
+        brakeRight.setPosition(this.position);
+    }
+
+    public double getPosition() {
+        return position;
     }
 }
